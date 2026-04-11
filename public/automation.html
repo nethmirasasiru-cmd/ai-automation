@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Automation Builder</title>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --border: #334155;
+      --success: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 3rem 2rem;
+    }
+
+    .container {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 600px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      border: 1px solid var(--border);
+    }
+
+    .header { margin-bottom: 2rem; text-align: center; }
+    .header h2 { font-size: 1.8rem; font-weight: 700; margin-bottom: 0.5rem; }
+    
+    .form-group { margin-bottom: 1.25rem; display: flex; gap: 1rem; }
+    
+    input {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: rgba(15, 23, 42, 0.6);
+      color: var(--text-main);
+      font-size: 1rem;
+      transition: all 0.2s ease;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    button {
+      width: 100%;
+      padding: 1rem;
+      background-color: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    button:hover { background-color: var(--accent-hover); }
+    button:active { transform: scale(0.98); }
+
+    .separator {
+      height: 1px;
+      background-color: var(--border);
+      margin: 2rem 0;
+    }
+
+    ul#rules {
+      list-style: none;
+      max-height: 300px;
+      overflow-y: auto;
+      padding-right: 0.5rem;
+    }
+
+    ul#rules::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    ul#rules::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    li {
+      background: rgba(15, 23, 42, 0.4);
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 0.75rem;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: transform 0.2s;
+    }
+
+    li:hover {
+      transform: translateX(4px);
+      border-color: var(--accent);
+    }
+
+    .badge {
+      background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      margin-right: 1rem;
+    }
+
+    .action-text {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .delete-btn {
+      width: auto;
+      padding: 0.5rem;
+      background-color: transparent;
+      border-radius: 6px;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .delete-btn:hover { background-color: rgba(239, 68, 68, 0.15); transform: scale(1.1); }
+
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h2>⚙️ Automation Rules</h2>
+  </div>
+
+  <div class="form-group">
+    <input id="trigger" placeholder="Trigger (e.g. order)" />
+    <input id="action" placeholder="Action (e.g. save_order)" />
+  </div>
+
+  <button onclick="addAutomation()">Add Rule</button>
+
+  <div class="separator"></div>
+  
+  <ul id="rules"></ul>
+</div>
+
+<script>
+async function addAutomation() {
+  const trigger = document.getElementById("trigger").value;
+  const action = document.getElementById("action").value;
+
+  if (!trigger || !action) return;
+
+  const btn = document.querySelector('button');
+  btn.innerText = "Adding...";
+
+  await fetch("https://your-app.onrender.com/automation", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ trigger, action })
+  });
+
+  document.getElementById("trigger").value = '';
+  document.getElementById("action").value = '';
+  btn.innerText = "Add Rule";
+
+  loadRules();
+}
+
+async function deleteRule(id) {
+  await fetch(`https://your-app.onrender.com/automation/${id}`, {
+    method: "DELETE"
+  });
+
+  loadRules();
+}
+
+async function loadRules() {
+  try {
+    const res = await fetch("https://your-app.onrender.com/automation");
+    const data = await res.json();
+
+    const list = document.getElementById("rules");
+    list.innerHTML = "";
+
+    data.forEach(rule => {
+      const li = document.createElement("li");
+      li.innerHTML = `
+        <div style="display: flex; align-items: center;">
+          <span class="badge">${rule.trigger}</span> 
+          <span class="action-text">→ &nbsp;${rule.action}</span>
+        </div>
+        <button class="delete-btn" onclick="deleteRule('${rule._id}')">❌</button>
+      `;
+      list.appendChild(li);
+    });
+  } catch (error) {
+    console.error("Failed to load rules:", error);
+  }
+}
+
+// Initial load
+loadRules();
+</script>
+
+</body>
+</html>

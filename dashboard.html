@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9;
+        }
+        header {
+            background-color: #333;
+            color: #fff;
+            padding: 1rem;
+            text-align: center;
+        }
+        main {
+            padding: 2rem;
+        }
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin: 1rem 0;
+            padding: 1.5rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #333;
+            color: white;
+        }
+        .error {
+            color: red;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Admin Dashboard</h1>
+    </header>
+    <main>
+        <div class="card">
+            <h2>📦 Orders Dashboard</h2>
+            <button onclick="loadOrders()">Load Orders</button>
+            <div id="error" class="error"></div>
+            <table id="ordersTable">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Product</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="orders"></tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>
+
+<script>
+async function loadOrders() {
+    console.log("Load Orders button clicked");
+    const errorDiv = document.getElementById("error");
+    const ordersTable = document.getElementById("orders");
+    errorDiv.innerText = ""; // Clear previous errors
+    ordersTable.innerHTML = ""; // Clear previous orders
+
+    try {
+        const res = await fetch("http://localhost:3000/orders");
+        if (!res.ok) {
+            throw new Error(`HTTP error! status: ${res.status}`);
+        }
+        const data = await res.json();
+        console.log("Fetched data:", data);
+
+        if (data.length === 0) {
+            errorDiv.innerText = "No orders found.";
+            return;
+        }
+
+        data.forEach(order => {
+            const row = document.createElement("tr");
+
+            const nameCell = document.createElement("td");
+            nameCell.innerText = order.name;
+            row.appendChild(nameCell);
+
+            const productCell = document.createElement("td");
+            productCell.innerText = order.product;
+            row.appendChild(productCell);
+
+            const phoneCell = document.createElement("td");
+            phoneCell.innerText = order.phone;
+            row.appendChild(phoneCell);
+
+            const statusCell = document.createElement("td");
+            statusCell.innerText = order.status;
+            row.appendChild(statusCell);
+
+            ordersTable.appendChild(row);
+        });
+    } catch (error) {
+        console.error("Error fetching orders:", error);
+        errorDiv.innerText = "Failed to load orders. Please try again later.";
+    }
+}
+</script>
