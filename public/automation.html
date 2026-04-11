@@ -176,7 +176,7 @@ async function addAutomation() {
   const btn = document.querySelector('button');
   btn.innerText = "Adding...";
 
-  await fetch("https://your-app.onrender.com/automation", {
+  await fetch("/automation", {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
@@ -192,7 +192,7 @@ async function addAutomation() {
 }
 
 async function deleteRule(id) {
-  await fetch(`https://your-app.onrender.com/automation/${id}`, {
+  await fetch(`/automation/${id}`, {
     method: "DELETE"
   });
 
@@ -201,7 +201,7 @@ async function deleteRule(id) {
 
 async function loadRules() {
   try {
-    const res = await fetch("https://your-app.onrender.com/automation");
+    const res = await fetch("/automation");
     const data = await res.json();
 
     const list = document.getElementById("rules");
